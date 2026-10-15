@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NYC Subway Map</title>
+  <link href="https://cdn.transiter.app/mapbox-gl.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #map {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://cdn.transiter.app/mapbox-gl.js"></script>
+  <script>
+    const GEOJSON_URL = './network.geojson';
+    mapboxgl.accessToken = 'pk.eyJ1IjoiY2h1aGxvbWluIiwiYSI6ImNrbTl6bWp6bzFsdjEydncwMHJzd3lqM3IifQ.4rlye7A7uFMQxrCYJVbQfA';
+
+    // ============================================================================
+    // SUBWAY LINE COLORS
+    // ============================================================================
+
+    const SUBWAY_COLORS = {
+      lineRed: { color: '#EE352E', routes: ['1', '2', '3'] },
+      lineGreen: { color: '#00933C', routes: ['4', '5', '6'] },
+      lineOrange: { color: '#FF6319', routes: ['B', 'D', 'F', 'M'] },
+      lineOrange2: { color: '#FF6319', routes: ['B', 'D', 'F', 'M'] },
+      lineYellow: { color: '#FCCC0A', routes: ['N', 'Q', 'R', 'W'] },
+      lineBlue: { color: '#0039A6', routes: ['A', 'C', 'E'] },
+      linePurple: { color: '#B933AD', routes: ['7'] },
+      lineGray: { color: '#A7A9AC', routes: ['L'] },
+      lineLime: { color: '#6CBE45', routes: ['G'] },
+      lineBrown: { color: '#996633', routes: ['J', 'Z'] },
+      lineShuttle: { color: '#808183', routes: ['S'] },
+      lineSIR: { color: '#08179C', routes: ['SIR'] },
+    };
+
+    // ============================================================================
+    // ZOOM-DEPENDENT WIDTH AND GAP CONFIGURATION
+    // ============================================================================
+
+    const WIDTH_STOPS = [
+      10, 2, // zoom 10: 2px width
+      14, 4, // zoom 14: 4px width
+      18, 8, // zoom 18: 8px width
+    ];
+
+    const GAP_STOPS = [
+      10, 1, // zoom 10: 1px gap
+      14, 2, // zoom 14: 2px gap
+      18, 4, // zoom 18: 4px gap
+    ];
+
+    // ============================================================================
+    // HELPER FUNCTIONS
+    // ============================================================================
+
+    /**
+     * Creates a zoom-dependent width expression for subway lines
+     * Returns: Mapbox expression that interpolates line width based on zoom level
+     */
+    function createWidthExpression(scale = 1) {
+      return ['interpolate', ['linear'], ['zoom'],
+        ...WIDTH_STOPS.map((value, index) => index % 2 ? value * scale : value)];
+    }
+
+    /**
+     * Creates an offset expression from property value
+     * Handles both static ("1.5") and variable ("1.5:0.5") formats
+     * Formula: offset = value * (width(zoom) + gap(zoom))
+     * Automatically scales with zoom level
+     *
+     * @param {string} propertyName - Name of the property to read (e.g., 'lineRed')
+     * @param {Array} widthStops - Zoom stops for width
+     * @param {Array} gapStops - Zoom stops for gap
+     * @returns {Array} Mapbox expression for line-offset
+     */
+    function createOffsetExpression(propertyName, widthStops, gapStops) {
+      // Build zoom interpolation stops
+      const stops = [];
+
+      for (let i = 0; i < widthStops.length; i += 2) {
+        const zoom = widthStops[i];
+        const width = widthStops[i + 1];
+        const gap = gapStops[i + 1];
+        const unit = width + gap;
+
+        // For each zoom level, create expression that handles both static and variable offsets
+        stops.push(
+          zoom,
+          [
+            'let',
+            'offsetValue',
+            ['to-string', ['get', propertyName]],
+            'colonIndex',
+            ['index-of', ':', ['to-string', ['get', propertyName]]],
+            [
+              'case',
+              // Check if property contains ":" (variable offset)
+              ['>=', ['var', 'colonIndex'], 0],
+              // Variable offset: interpolate from start to end
+              [
+                'interpolate',
+                ['exponential', 2],
+                ['line-progress'],
+                0,
+                ['*', unit, ['to-number', ['slice', ['var', 'offsetValue'], 0, ['var', 'colonIndex']]]],
+                1,
+                ['*', unit, ['to-number', ['slice', ['var', 'offsetValue'], ['+', ['var', 'colonIndex'], 1]]]],
+              ],
+              // Static offset: value * unit
+              ['*', unit, ['to-number', ['var', 'offsetValue']]],
+            ],
+          ]
+        );
+      }
+
+      // Return top-level zoom interpolation
+      return ['interpolate', ['linear'], ['zoom'], ...stops];
+    }
+
+    /**
+     * Creates a Mapbox layer configuration for a subway line color
+     *
+     * @param {string} colorKey - Property name (e.g., 'lineRed')
+     * @param {Object} colorData - Color configuration { color, routes }
+     * @param {string} level - Level filter ('default' or 'high')
+     * @returns {Object} Mapbox layer configuration
+     */
+    function getSubwayLineLayerConfig(colorKey, colorData, level = 'default') {
+      const levelFilter = level === 'high'
+        ? ['==', ['get', 'level'], 'high']
+        : ['!=', ['get', 'level'], 'high'];
+
+      return {
+        id: level === 'high' ? `subway-${colorKey}-high` : `subway-${colorKey}`,
+        type: 'line',
+        source: 'subway-lines',
+        filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', colorKey], levelFilter],
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round'
+        },
+        paint: {
+          'line-color': colorData.color,
+          'line-width': createWidthExpression(),
+          'line-offset': createOffsetExpression(colorKey, WIDTH_STOPS, GAP_STOPS)
+        },
+      };
+    }
+
+    // ============================================================================
+    // MAP INITIALIZATION
+    // ============================================================================
+
+    const map = new mapboxgl.Map({
+      container: 'map',
+      style: 'mapbox://styles/mapbox/light-v11', // Standard Mapbox light style
+      center: [-73.98, 40.75], // NYC center (closer to Manhattan)
+      zoom: 11.5,
+      bearing: 29, // Manhattan angle - aligns with street grid
+      pitch: 0,
+      localFontFamily: 'Helvetica, Arial, sans-serif'
+    });
+
+    // Add navigation controls (zoom +/-)
+    map.addControl(new mapboxgl.NavigationControl());
+
+    // ============================================================================
+    // STATION LOADING
+    // ============================================================================
+
+    function loadStations() {
+      try {
+        map.addLayer({
+          id: 'stations-circles',
+          type: 'circle',
+          source: 'subway-lines',
+          filter: ['==', ['geometry-type'], 'Point'],
+          paint: {
+            'circle-color': '#ffffff',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1, 13, 2, 17, 4],
+            'circle-stroke-color': ['coalesce', ['get', 'strokeColor'], '#000000'],
+            'circle-stroke-width': createWidthExpression(0.8)
+          }
+        });
+
+        map.addLayer({
+          id: 'stations-labels',
+          type: 'symbol',
+          source: 'subway-lines',
+          filter: ['==', ['geometry-type'], 'Point'],
+          minzoom: 13,
+          layout: {
+            'text-field': ['format',
+              ['get', 'stopName'], {},
+              '\n', {},
+              ['get', 'routes'], { 'font-scale': 0.8, 'text-color': '#555555' }
+            ],
+            'text-anchor': 'left',
+            'text-offset': [0.75, 0],
+            'text-font': ['Helvetica Regular'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 13, 12, 17, 15],
+            'text-justify': 'left',
+            'text-line-height': 1.15,
+            'text-allow-overlap': false,
+            'text-optional': true
+          },
+          paint: {
+            'text-color': '#171717',
+            'text-halo-color': '#ffffff',
+            'text-halo-width': 2
+          }
+        });
+
+        console.log('Station circles and labels added');
+      } catch (error) {
+        console.error('Error loading stations:', error);
+      }
+    }
+
+    // ============================================================================
+    // LOAD SUBWAY DATA AND ADD LAYERS
+    // ============================================================================
+
+    map.on('load', async function() {
+      console.log('Map loaded, fetching subway data...');
+
+      try {
+        const response = await fetch(GEOJSON_URL);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const geojsonData = await response.json();
+
+        console.log(`Loaded ${geojsonData.features.length} subway line features`);
+
+        // Add subway lines source with lineMetrics enabled (required for variable offsets)
+        map.addSource('subway-lines', {
+          type: 'geojson',
+          lineMetrics: true,
+          data: geojsonData,
+        });
+
+        // Add default level layers (ground-level tracks)
+        Object.entries(SUBWAY_COLORS).forEach(([colorKey, colorData]) => {
+          // Add casing layer for yellow line (darker border underneath)
+          if (colorKey === 'lineYellow') {
+            const casingConfig = {
+              ...getSubwayLineLayerConfig(colorKey, colorData, 'default'),
+              id: 'subway-lineYellow-casing',
+              paint: {
+                'line-color': '#996600', // Dark orange/brown
+                'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 4, 18, 10],
+                'line-offset': getSubwayLineLayerConfig(colorKey, colorData, 'default').paint['line-offset'],
+              },
+            };
+            map.addLayer(casingConfig);
+            console.log(`Added yellow line casing`);
+          }
+
+          const layerConfig = getSubwayLineLayerConfig(colorKey, colorData, 'default');
+          map.addLayer(layerConfig);
+          console.log(`Added layer: ${layerConfig.id}`);
+        });
+
+        // Add elevated level layers (render on top of default)
+        Object.entries(SUBWAY_COLORS).forEach(([colorKey, colorData]) => {
+          // Add casing layer for yellow line elevated (darker border underneath)
+          if (colorKey === 'lineYellow') {
+            const casingConfig = {
+              ...getSubwayLineLayerConfig(colorKey, colorData, 'high'),
+              id: 'subway-lineYellow-casing-high',
+              paint: {
+                'line-color': '#996600', // Dark orange/brown
+                'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 6, 18, 12],
+                'line-offset': getSubwayLineLayerConfig(colorKey, colorData, 'high').paint['line-offset'],
+              },
+            };
+            map.addLayer(casingConfig);
+            console.log(`Added yellow line casing (high)`);
+          }
+
+          const layerConfig = getSubwayLineLayerConfig(colorKey, colorData, 'high');
+          map.addLayer(layerConfig);
+          console.log(`Added layer: ${layerConfig.id}`);
+        });
+
+        // Log all subway layers
+        const subwayLayers = map.getStyle().layers.filter(l => l.id.includes('subway'));
+        console.log('All subway layers:', subwayLayers.map(l => l.id));
+        console.log(`Total subway layers: ${subwayLayers.length}`);
+
+        // ========================================================================
+        // LOAD STATION LAYERS
+        // ========================================================================
+
+        loadStations();
+
+      } catch (error) {
+        console.error('Error loading subway data:', error);
+      }
+    });
+  </script>
+</body>
+</html>
