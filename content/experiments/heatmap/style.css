@@ -1,8 +1,6 @@
 @charset "UTF-8";
 
-:root {
-  --font-monospace: JetBrains Mono, ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
-}
+@import url('/fonts/roboto-mono/font.css');
 
 /* Use a more-intuitive box-sizing model. */
 *,

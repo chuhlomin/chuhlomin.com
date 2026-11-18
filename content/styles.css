@@ -1,28 +1,28 @@
 @charset "UTF-8";
 
+@import url('/fonts/roboto-mono/font.css');
+
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url(/fonts/JetBrainsMono-Regular.woff2) format('woff2');
+  font-family: 'Roboto Condensed';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/roboto-condensed/RobotoCondensed.woff2) format('woff2');
 }
 
 @font-face {
-  font-family: 'BalsamiqSans';
-  font-weight: normal;
-  src: url(/fonts/BalsamiqSans-Regular.woff2) format('woff2');
-}
-
-@font-face {
-  font-family: 'BalsamiqSans';
-  font-weight: bold;
-  src: url(/fonts/BalsamiqSans-Bold.woff2) format('woff2');
+  font-family: 'Roboto Condensed';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/roboto-condensed/RobotoCondensed-Italic.woff2) format('woff2');
 }
 
 :root {
   color-scheme: light dark;
   /* opt into the user's color scheme preferences */
 
-  --font-default: 'BalsamiqSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Open Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-  --font-monospace: JetBrains Mono, ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+  --font-default: 'Roboto Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Open Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 
   --underline-opacity: 0.25;
 
@@ -249,7 +249,7 @@ article p {
 }
 
 .flag {
-  font-family: BalsamiqSans;
+  font-family: var(--font-default);
   position: relative;
   width: 100%;
   /* calc padding to be 20px max at 1000px and scale down to 10px at 815px */
