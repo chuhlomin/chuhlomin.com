@@ -1,5 +1,6 @@
 ---
 date: 2026-08-11
+image: meeting-alerter_icon.png
 ---
 
 # Meeting Alerter
