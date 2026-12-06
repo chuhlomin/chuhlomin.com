@@ -27,7 +27,7 @@ jobs:
         env:
           ROOT_URL: https://chuhlomin.com
           REMOVE_HTML_EXT: "1"
-          COMMENTS_ENABLED: "1"
+          COMMENTS_ENABLED: "0"
           COMMENTS_SITE_ID: "micro"
           SEARCH_ENABLED: "1"
           SEARCH_HOST: "https://search.chuhlomin.com/"

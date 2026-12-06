@@ -55,9 +55,11 @@
         <hr>
         {{- template "related" . }}
         {{- template "next" . }}
+        {{- if enabled "CommentsEnabled" }}
         <div class="comments">
             <div id="remark42"></div>
         </div>
+        {{- end }}
     </div>
 </div>
 {{- template "scripts" . }}

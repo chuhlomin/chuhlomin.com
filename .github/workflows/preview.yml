@@ -40,7 +40,7 @@ jobs:
         env:
           ROOT_URL: https://${{ env.PREVIEW_NAME }}.homepage-bqu.pages.dev
           REMOVE_HTML_EXT: "1"
-          COMMENTS_ENABLED: "1"
+          COMMENTS_ENABLED: "0"
           COMMENTS_SITE_ID: "micro"
           SEARCH_ENABLED: "0"
         run:

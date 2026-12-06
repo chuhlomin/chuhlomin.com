@@ -1,6 +1,6 @@
 {{ define "scripts" }}
-<!-- Remark 42 -->
 <script>
+{{ if enabled "CommentsEnabled" }}
 pageTitle = "{{ stripTags .File.Title }} \\ {{ i18n "blog" .File.Language }} \\ {{ i18n "name" .File.Language }}";
 {{ $defaultLanguage := config "DefaultLanguage" }}
 {{ if ne .File.Language $defaultLanguage }}
@@ -56,6 +56,7 @@ function initRemark42(url) {
         url: url
     });
 }
+{{ end }}
 
 function click(link) {
     // create a new link element and click it
@@ -65,6 +66,7 @@ function click(link) {
 }
 
 window.addEventListener('load', function() {
+    {{ if enabled "CommentsEnabled" }}
     // console.log('load');
     if (window.REMARK42) {
         initRemark42(window.location.origin + window.location.pathname);
@@ -74,6 +76,7 @@ window.addEventListener('load', function() {
             initRemark42(window.location.origin + window.location.pathname);
         })
     }
+    {{ end }}
 
     document.addEventListener('keydown', function(e) {
         if (e.keyCode === 37 && e.altKey) { // left + alt
@@ -104,5 +107,7 @@ window.addEventListener('load', function() {
     });
 });
 </script>
+{{ if enabled "CommentsEnabled" }}
 <script>!function(e,n){for(var o=0;o<e.length;o++){var r=n.createElement("script"),c=".js",d=n.head||n.body;"noModule"in r?(r.type="module",c=".mjs"):r.async=!0,r.defer=!0,r.src=remark_config.host+"/web/"+e[o]+c,d.appendChild(r)}}(remark_config.components||["embed"],document);</script>
+{{ end }}
 {{ end }}
