@@ -37,3 +37,7 @@
 - name: Sternglas Hamburg Automatik Silver
   url: https://us.sternglas.com/products/hamburg-automatik-silver-update
   price: $500
+- name: BN0021 Braun gents classic watch - white dial and brown leather strap
+  type: watch
+  url: https://us.braun-clocks.com/products/braun-gents-bn0021-classic-watch-white-dial-and-brown-leather-strap
+  price: $160.00

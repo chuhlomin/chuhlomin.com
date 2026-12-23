@@ -61,13 +61,13 @@
   url: https://computerengineeringforbabies.com/products/babies-big-small-bundle
   type: toy
   price: $60
-# Got it
-# - name: The Play Kits For 1-Year-Olds
-#   url: https://lovevery.com/products/the-play-kits/1-year-old
-#   type: toy
-#   price: $80
-
 - name: NEST plate 195x145mm
+  # Got it
+  # - name: The Play Kits For 1-Year-Olds
+  #   url: https://lovevery.com/products/the-play-kits/1-year-old
+  #   type: toy
+  #   price: $80
+
   url: https://kinto-usa.com/collections/nest/products/20581?variant=41686274048048
   price: $21.50
   type: kitchen
@@ -91,13 +91,11 @@
   url: https://kinto-usa.com/products/26389?pr_prod_strat=e5_desc&pr_rec_id=2a1367577&pr_rec_pid=7540744421424&pr_ref_pid=7540744192048&pr_seq=uniform
   price: $65.60
   type: kitchen
-
 # Got a similar one
 # - name: Baby Oral Care Set
 #   url: https://moonkieshop.com/collections/hot-sale/products/baby-toothbrush-kit?variant=45133935345917
 #   price: $9
 #   type: health
-
 - name: Cove Montessori Bookshelf
   url: https://www.nestig.com/products/cove-montessori-bookshelf?variant=47795519455400
   price: $230
@@ -106,32 +104,35 @@
   url: https://www.nestig.com/products/bear-cub-montessori-table-chairs-set?variant=47795519520936
   price: $250
   type: furniture
-
 - name: Jermaine, the bear (small)
   url: https://adadastore.com/products/stuffed-animal-jermaine-the-teddybear-size-small
   price: $98
   type: toy
-
 # Got a similar one
 # - name: Yoto Mini
 #   url: https://us.yotoplay.com/yoto-mini
 #   price: $70
 #   type: toy
-
 - name: Modu blocks
   url: https://modutoy.com/
   price: $160-300
   type: toy
-
 - name: Flyaway kids bed
   url: https://www.flyawaydesigns.com/products/flyaway-kids-bed
   price: $160
   type: travel
-
 - name: Bycicle
   url: https://woom.com/en_US/kids-balance-bikes/wow-toddler-self-balancing-bike
   price: $200
   type: toy
+- name: Speedster Rechargeable Remote Control Sport Racing Car British Racing Green
+  type: toy
+  url: https://shopbravomonster.com/products/speedster-rechargeable-remote-control-sport-racing-car-british-racing-green?variant=49453484147005&campaign_id=120232708983570468&ad_id=120232708983600468
+  price: .99
+- name: WonderQuest™ 4K Discovery Microscope
+  type: hardware
+  url: https://thewonderquest.net/pages/wonderquest%E2%84%A2-4k-discovery-microscope
+  price: $99.99
 
 # Got a similar one
 # - name: Foldable Helper Tower

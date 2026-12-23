@@ -324,3 +324,23 @@
   type: hardware
   url: https://matias.store/products/m5dcw
   price: $29.00
+- name: Govee AI Sync Box Kit 2
+  type: hardware
+  url: https://us.govee.com/products/govee-ai-sync-box-kit-2?variant=48528483844280
+  price: $259.99
+- name: Expert Mouse® Wireless Trackball
+  type: hardware
+  url: https://www.kensington.com/p/products/electronic-control-solutions/trackball-products/expert-mouse-wireless-trackball-1/
+  price: .99
+- name: Px8 S2
+  type: hardware
+  url: https://www.bowerswilkins.com/en/product/over-ear-headphones/px8-s2/FP45365P.html?dwvar_FP45365P_color=ONYX+BLACK
+  price: $799
+- name: Fiido C21 E-Gravel & City E-Bike
+  type: hardware
+  url: https://eu.fiido.com/products/fiido-c21-lightweight-step-over-urban-gravel-ebikes
+  price: €1.799,00
+- name: Sonos Ace
+  type: hardware
+  url: https://www.sonos.com/en-us/shop/sonos-ace
+  price: $349
