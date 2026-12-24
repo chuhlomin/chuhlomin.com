@@ -533,6 +533,14 @@ iframe {
   margin-top: calc(-1 * min(36px, 15px + (25 * (100vw - 815px) / 185)));
 }
 
+.home-intro {
+  max-width: 38rem;
+}
+
+.home-intro > p:first-child {
+  margin-top: 0;
+}
+
 .projects {
   display: grid;
   grid-template-columns: 1fr 1fr;
