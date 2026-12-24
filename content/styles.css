@@ -169,6 +169,11 @@ a[href^="https://github.com"]
   padding-left: 20px;
 }
 
+.profile-links a[itemprop="github"] {
+  background: none;
+  padding-left: 0;
+}
+
 blockquote p {
   padding: 10px;
   border-left: 3px solid var(--color-text);
