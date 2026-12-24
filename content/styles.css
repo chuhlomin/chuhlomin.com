@@ -221,11 +221,18 @@ li > code {
   border-radius: 0;
 }
 
+@font-face {
+  font-family: 'Geist Mono Highlight';
+  src: url('/fonts/geist-mono-highlight/GeistMonoHighlight.woff2') format('woff2');
+  font-display: swap;
+}
+
 pre {
   margin: 0.5em 0;
   padding: 10px;
   color: #ccc;
   background-color: #2d2d2d;
+  overflow-x: auto;
 }
 
 code,
@@ -233,6 +240,13 @@ pre {
   font-family: var(--font-monospace) !important;
   font-size: 16px !important;
   line-height: 1.25;
+}
+
+pre > code[class*="language-"] {
+  font-family: 'Geist Mono Highlight', var(--font-monospace) !important;
+  font-kerning: none;
+  font-variation-settings: 'THME' 1;
+  font-palette: dark;
 }
 
 pre {
@@ -507,8 +521,7 @@ iframe {
 }
 
 /* .tag class used to style tags in posts */
-/* :not(.token) is there to avoid styling "tags" in code blocks added by prism.js */
-.tag:not(.token) {
+.tag {
   text-decoration: none;
   background-color: var(--color-background-higher);
   border-radius: 0;
