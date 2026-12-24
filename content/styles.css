@@ -340,7 +340,8 @@ kbd.capslock:before {
   width: 60px;
   height: 60px;
   margin-right: 0.66rem;
-  background-image: url('./img/v0.8 Head.png');
+  border-radius: 50%;
+  background-image: url('./img/avatar.jpg');
   background-size: cover;
 }
 
@@ -983,10 +984,6 @@ hr {
 
   .flag {
     background: var(--flag-background);
-  }
-
-  .user-picture-image {
-    background-image: url('./img/v0.9 Head Dark.png');
   }
 
   .message {
